@@ -1,0 +1,15 @@
+[package]
+name = "nemo-py"
+description = "NEMO Python library (pyo3, abi3)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "nemo_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+nemo-core = { path = "../nemo-core" }
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py310"] }

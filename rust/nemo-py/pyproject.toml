@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "nemo-nmd-rs"
+version = "0.1.0"
+description = "NMDNemo scorer and transcript features in Rust (pyo3, abi3)"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.maturin]
+module-name = "nemo_rs"

@@ -1,5 +1,5 @@
 [workspace]
-members = ["nemo-core", "nemo-cli"]
+members = ["nemo-core", "nemo-cli", "nemo-py"]
 resolver = "2"
 
 [workspace.package]

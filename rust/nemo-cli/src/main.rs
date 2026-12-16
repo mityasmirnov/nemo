@@ -139,7 +139,10 @@ fn main() {
         "scan" => {
             let every: i64 = arg(&args, "--every").and_then(|s| s.parse().ok()).unwrap_or(7);
             let want: Option<HashSet<String>> = arg(&args, "--ids").map(|p| open(&p).lines().map(|l| l.unwrap().trim().split('.').next().unwrap().to_string()).filter(|l| !l.is_empty()).collect());
+            let t0 = std::time::Instant::now();
             let tx = load_structures(open(&gtf_path), want.as_ref());
+            let t_parse = t0.elapsed().as_secs_f64();
+            let t1 = std::time::Instant::now();
             let mut ids: Vec<&String> = tx.keys().collect();
             ids.sort();
             let out = io::stdout();
@@ -158,7 +161,7 @@ fn main() {
                     stop += every;
                 }
             }
-            eprintln!("scored {} stops", n);
+            eprintln!("scored {} stops; gtf parse {:.2} s, features + score + write {:.2} s", n, t_parse, t1.elapsed().as_secs_f64());
         }
         "score" => {
             let inp = arg(&args, "--in").unwrap_or_else(|| {
