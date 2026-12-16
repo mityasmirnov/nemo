@@ -1,0 +1,14 @@
+[package]
+name = "nemo-cli"
+description = "NEMO command line: score, scan, compare"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "nemo"
+path = "src/main.rs"
+
+[dependencies]
+nemo-core = { path = "../nemo-core" }
