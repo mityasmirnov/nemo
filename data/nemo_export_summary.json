@@ -36,8 +36,5 @@
   "loeuf": 0.0019846300667399367,
   "log2tpm": 0.009009521149381796
  },
- "intercept": 0.7842355139546947,
- "knots_n": 5,
- "min_cell_units": 130,
- "min_cell_genes": 98
+ "intercept": 0.7842355139546947
 }

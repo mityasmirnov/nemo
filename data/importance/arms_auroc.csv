@@ -1,0 +1,28 @@
+arm,numbers,auroc_inhouse_MAE,auroc_lo,auroc_hi,diff_to_full,diff_lo,diff_hi,spearman_tcga,spearman_cptac,status
+full (11 numbers),11,0.8161,0.7763,0.8538,0.0,0.0,0.0,0.1603,0.1174,no measurable change
+drop LOEUF,10,0.8173,0.7785,0.8548,0.0012,-0.0001,0.0027,0.1603,0.1179,no measurable change
+drop expression,10,0.7984,0.7566,0.8383,-0.0177,-0.0283,-0.0082,0.1437,0.114,worse (CI < 0)
+drop both gene numbers (9 transcript numbers),9,0.7988,0.7568,0.8387,-0.0173,-0.0281,-0.0081,0.1439,0.1145,worse (CI < 0)
+gene numbers only (LOEUF + expression),2,0.6682,0.6179,0.7157,-0.148,-0.208,-0.092,0.0621,0.0122,worse (CI < 0)
+LOEUF only,1,0.6713,0.6203,0.7204,-0.1448,-0.207,-0.0875,0.0333,0.0252,worse (CI < 0)
+expression only,1,0.6161,0.5654,0.6644,-0.2,-0.2593,-0.1421,0.0531,-0.0009,worse (CI < 0)
+add log_utr3,12,0.8163,0.7775,0.8541,0.0002,-0.0038,0.0038,0.1591,0.1176,no measurable change
+add log_utr5,12,0.8167,0.7777,0.8553,0.0005,-0.0031,0.0035,0.1595,0.1172,no measurable change
+add log_to_stop,12,0.8159,0.7765,0.8539,-0.0002,-0.0013,0.0007,0.1603,0.1173,no measurable change
+add utr3_junc,12,0.8148,0.7747,0.853,-0.0013,-0.0034,0.0006,0.1602,0.1173,no measurable change
+add restart_frac,12,0.8153,0.7756,0.8536,-0.0009,-0.0036,0.0019,0.1599,0.1176,no measurable change
+add mts_lost,12,0.8156,0.7761,0.8535,-0.0005,-0.0026,0.0015,0.1604,0.1171,no measurable change
+add sp_lost,12,0.8156,0.7752,0.8538,-0.0005,-0.0033,0.0018,0.1596,0.1174,no measurable change
+add frac_iso_ptc,12,0.8052,0.7629,0.8449,-0.0109,-0.0218,-0.0005,0.1621,0.1207,worse (CI < 0)
+add alt_start_ds,12,0.8155,0.7761,0.8527,-0.0006,-0.0035,0.0022,0.1606,0.1171,no measurable change
+add frac_alt_start_ds,12,0.8162,0.7769,0.8539,0.0,-0.0009,0.001,0.1606,0.1169,no measurable change
+add log_n_tss,12,0.8166,0.7778,0.8541,0.0004,-0.0015,0.0024,0.1596,0.1157,no measurable change
+"add pepper_xgb (label-derived, ablation)",12,0.8165,0.7767,0.8538,0.0003,-0.0006,0.0013,0.1596,0.117,no measurable change
+"add omelet_xgb (label-derived, ablation)",12,0.814,0.775,0.8517,-0.0021,-0.0054,0.0007,0.1586,0.1201,no measurable change
+add loeuf_mis,12,0.8119,0.7708,0.8507,-0.0042,-0.0078,-0.0007,0.1609,0.1176,worse (CI < 0)
+add dispo,12,0.8151,0.7757,0.8537,-0.001,-0.0028,0.0011,0.1601,0.1179,no measurable change
+add all UTR numbers,15,0.8155,0.7754,0.8545,-0.0006,-0.0058,0.0041,0.1587,0.1172,no measurable change
+add all isoform / TSS numbers,15,0.8042,0.762,0.8443,-0.0119,-0.0257,0.0003,0.1612,0.1213,no measurable change
+add reinitiation + MTS / SP,14,0.8143,0.7745,0.8524,-0.0018,-0.0057,0.0016,0.1594,0.1174,no measurable change
+"add label-free gene scores (LOEUF-MIS, DisPo)",13,0.8114,0.7703,0.8503,-0.0047,-0.0085,-0.0011,0.1606,0.1176,worse (CI < 0)
+add all of the above,24,0.7979,0.7534,0.8393,-0.0182,-0.0344,-0.0036,0.1598,0.1214,worse (CI < 0)

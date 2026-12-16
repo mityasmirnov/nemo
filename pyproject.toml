@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nemo-nmd"
+version = "0.1.0"
+description = "NEMO: Nonsense-mediated decay Escape MOdel (output column NMDNemo)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Dmitrii Smirnov"}]
+dependencies = ["numpy>=1.26", "pandas>=2.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+refit = ["scikit-learn>=1.4"]
+figures = ["matplotlib>=3.8"]
+
+[tool.setuptools]
+packages = ["nemo"]
+
+[tool.setuptools.package-data]
+nemo = ["data/*"]
