@@ -25,8 +25,9 @@ def design(d):
 class Nemo:
     version = "nemo-sparse-0.1"
 
-    def __init__(self, coef=None, intercept=0.0, medians=None, knots=None):
-        self.coef = np.asarray(coef if coef is not None else np.zeros(len(FEATURES)), float); self.intercept = float(intercept)
+    def __init__(self, coef=None, intercept=0.0, medians=None, knots=None, features=None):
+        self.features = list(features or FEATURES); assert set(self.features) <= set(FEATURES), "unknown number in the model"
+        self.coef = np.asarray(coef if coef is not None else np.zeros(len(self.features)), float); self.intercept = float(intercept)
         self.medians = dict(medians or {c: 0.0 for c in FEATURES}); self.knots = knots  # knots = {"x": [...], "p": [...]} monotone map or None
 
     def fit(self, d, src, y, w, alpha=1.0):
@@ -37,7 +38,7 @@ class Nemo:
         self.coef = m.coef_[:len(FEATURES)]; self.intercept = float(m.intercept_ + m.coef_[len(FEATURES):].mean()); return self
 
     def score(self, d):
-        A = design(d).fillna(self.medians)[FEATURES].to_numpy(float)
+        A = design(d).fillna(self.medians)[self.features].to_numpy(float)
         return self.intercept + A @ self.coef
 
     def probability(self, d):
@@ -45,12 +46,11 @@ class Nemo:
         return np.interp(s, self.knots["x"], self.knots["p"]) if self.knots else s
 
     def to_dict(self):
-        return {"version": self.version, "features": FEATURES, "coef": self.coef.tolist(), "intercept": self.intercept, "medians": self.medians, "knots": self.knots}
+        return {"version": self.version, "features": self.features, "coef": self.coef.tolist(), "intercept": self.intercept, "medians": self.medians, "knots": self.knots}
 
     @classmethod
     def from_dict(cls, d):
-        assert d["features"] == FEATURES, "feature order changed"
-        return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"))
+        return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"), d["features"])
 
 
 def load_open():
