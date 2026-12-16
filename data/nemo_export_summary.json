@@ -1,0 +1,43 @@
+{
+ "open_units": 156338,
+ "open_sources": [
+  "cptac_rna",
+  "tcga_rna"
+ ],
+ "germline_validation_units": 668,
+ "germline_decay_events": 370,
+ "auroc_open_only_on_germline_mae": 0.8167966624342463,
+ "auroc_lo": 0.7787444753864846,
+ "auroc_hi": 0.851305661563512,
+ "reproduction_max_abs_diff": 0.0,
+ "features": [
+  "log_stop",
+  "last_exon",
+  "within_50",
+  "single_exon",
+  "start_prox",
+  "d_last",
+  "log_exon_len",
+  "n_junc_down",
+  "frac_cds",
+  "loeuf",
+  "log2tpm"
+ ],
+ "coef": {
+  "log_stop": 0.003742617291479703,
+  "last_exon": -0.39445443683939857,
+  "within_50": -0.3498228620072908,
+  "single_exon": -0.2702274444085832,
+  "start_prox": -0.2028768938224822,
+  "d_last": -0.013535613135705222,
+  "log_exon_len": -0.02837191905056199,
+  "n_junc_down": 0.0013714711439322242,
+  "frac_cds": 0.028211709497298357,
+  "loeuf": 0.0019846300667399367,
+  "log2tpm": 0.009009521149381796
+ },
+ "intercept": 0.7842355139546947,
+ "knots_n": 5,
+ "min_cell_units": 130,
+ "min_cell_genes": 98
+}

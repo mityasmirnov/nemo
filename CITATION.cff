@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use NEMO, please cite it as below."
+title: "NEMO: Nonsense-mediated decay Escape MOdel"
+authors:
+  - family-names: Smirnov
+    given-names: Dmitrii
+    orcid: "https://orcid.org/0000-0002-5802-844X"
+    affiliation: "Helmholtz Munich; Technical University of Munich (TUM)"
+version: 0.1.0.dev0
+date-released: 2026-12-16
+type: software
