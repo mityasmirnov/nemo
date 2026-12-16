@@ -53,11 +53,12 @@ class Nemo:
         return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"), d["features"])
 
 
-def load_open():
-    """The shipped open-data model (weights fitted on TCGA + CPTAC only)."""
+def load_open(version="0.2"):
+    """The shipped open-data model (weights fitted on TCGA + CPTAC only). "0.1" = the superseded first release (11 numbers incl. LOEUF)."""
     import json
     from importlib import resources
-    return Nemo.from_dict(json.loads(resources.files("nemo").joinpath("data/nemo_open_v0.1.json").read_text()))
+    name = "nemo_open_v0.2.json" if version == "0.2" else "nemo_open_v0.1_superseded.json"
+    return Nemo.from_dict(json.loads(resources.files("nemo").joinpath("data/" + name).read_text()))
 
 
 def nmdnemo(structure, stop_cds_nt, loeuf=np.nan, log2tpm=np.nan, model=None):

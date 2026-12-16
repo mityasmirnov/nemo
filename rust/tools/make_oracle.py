@@ -27,7 +27,7 @@ with open(out, "w") as fo:
     fo.write("transcript_id\tstop_cds_nt\tscore\n")
     for t in sorted(S):
         st = S[t]; L = st.cds_len; g = G.loc[gid[t]] if gid.get(t) in G.index else None
-        lo = float(g.loeuf) if g is not None else np.nan; tp = float(g.log2tpm) if g is not None else np.nan
+        lo = float(g.loeuf) if g is not None and "loeuf" in G.columns else np.nan; tp = float(g.log2tpm) if g is not None else np.nan
         p = np.arange(1, L - 2, K); tx = st.cds_start_tx + p - 1; ends = np.cumsum(st.exon_lens); n = len(ends); ex = np.searchsorted(ends, tx); lj = int(ends[-2]) if n > 1 else 0; d = lj - tx
         ok = ex < n; p, tx, ex, d = p[ok], tx[ok], ex[ok], d[ok]
         X = {"log_stop": np.log(p), "last_exon": ((n > 1) & (ex == n - 1)).astype(float), "within_50": ((n > 1) & (ex < n - 1) & (d > 0) & (d <= 50)).astype(float), "single_exon": np.full(len(p), float(n == 1)),

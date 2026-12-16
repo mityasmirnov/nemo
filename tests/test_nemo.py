@@ -11,15 +11,15 @@ TV = pd.read_csv(Path(__file__).parent / "test_vector.tsv", sep="\t")
 
 def test_score_from_filled_numbers_matches_expected():
     m = nemo.load_open()
-    X = TV[[f"xfill_{f}" for f in nemo.FEATURES]].to_numpy(float)
+    X = TV[[f"xfill_{f}" for f in m.features]].to_numpy(float)
     assert np.allclose(m.intercept + X @ np.asarray(m.coef), TV.nmdnemo_score, rtol=0, atol=1e-9)
 
 
 def test_missing_numbers_use_the_medians():
     m = nemo.load_open()
-    X = TV[[f"x_{f}" for f in nemo.FEATURES]].rename(columns=lambda c: c[2:])
-    filled = X.fillna(pd.Series(m.medians))[nemo.FEATURES].to_numpy(float)
-    assert np.allclose(filled, TV[[f"xfill_{f}" for f in nemo.FEATURES]].to_numpy(float), atol=1e-12)
+    X = TV[[f"x_{f}" for f in m.features]].rename(columns=lambda c: c[2:])
+    filled = X.fillna(pd.Series(m.medians))[m.features].to_numpy(float)
+    assert np.allclose(filled, TV[[f"xfill_{f}" for f in m.features]].to_numpy(float), atol=1e-12)
 
 
 def test_rules_are_covered_by_the_vector():

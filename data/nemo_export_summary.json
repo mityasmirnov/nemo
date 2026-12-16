@@ -1,40 +1,37 @@
 {
- "open_units": 156338,
- "open_sources": [
-  "cptac_rna",
-  "tcga_rna"
- ],
+ "auroc_open_only_on_germline_mae": 0.8174043170687466,
+ "auroc_lo": 0.7787436541002432,
+ "auroc_hi": 0.8514633115277062,
  "germline_validation_units": 668,
  "germline_decay_events": 370,
- "auroc_open_only_on_germline_mae": 0.8167966624342463,
- "auroc_lo": 0.7787444753864846,
- "auroc_hi": 0.851305661563512,
- "reproduction_max_abs_diff": 0.0,
+ "version": "nemo-sparse-0.2",
  "features": [
   "log_stop",
   "last_exon",
   "within_50",
   "single_exon",
   "start_prox",
-  "d_last",
   "log_exon_len",
   "n_junc_down",
   "frac_cds",
-  "loeuf",
   "log2tpm"
  ],
  "coef": {
-  "log_stop": 0.003742617291479703,
-  "last_exon": -0.39445443683939857,
-  "within_50": -0.3498228620072908,
-  "single_exon": -0.2702274444085832,
-  "start_prox": -0.2028768938224822,
-  "d_last": -0.013535613135705222,
-  "log_exon_len": -0.02837191905056199,
-  "n_junc_down": 0.0013714711439322242,
-  "frac_cds": 0.028211709497298357,
-  "loeuf": 0.0019846300667399367,
-  "log2tpm": 0.009009521149381796
+  "log_stop": 0.0002741942134447982,
+  "last_exon": -0.23915389561231545,
+  "within_50": -0.3191419066962614,
+  "single_exon": -0.09295074165734953,
+  "start_prox": -0.2049280641357447,
+  "log_exon_len": -0.029646687052184387,
+  "n_junc_down": 0.0002506421305697539,
+  "frac_cds": 0.04936861131576687,
+  "log2tpm": 0.0045846972360302244
  },
- "intercept": 0.7842355139546947
+ "intercept": 0.6933313090533899,
+ "open_units": 156338,
+ "open_sources": [
+  "cptac_rna",
+  "tcga_rna"
+ ],
+ "reproduction_max_abs_diff": 0.0
 }

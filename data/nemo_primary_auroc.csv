@@ -1,76 +1,76 @@
 zone,predictor,units,events,auroc,lo,hi
-all,NMDetective-A,667,369,0.817,0.775,0.851
-all,NMDetective-B,667,369,0.795,0.753,0.834
-all,VEP NMD call,667,369,0.764,0.72,0.801
-all,Guideliner v2 class,667,369,0.765,0.724,0.802
-all,owner rule,667,369,0.783,0.745,0.818
-all,additive (ships),667,369,0.818,0.776,0.856
-all,monotone GBM d3,667,369,0.828,0.789,0.865
-all,heavy GBM (comparison),667,369,0.821,0.78,0.859
-all,"additive, no reinitiation",667,369,0.821,0.782,0.858
-all,"additive, no gene features",667,369,0.795,0.747,0.834
-all,"additive, germline only",667,369,0.808,0.764,0.851
-all,"additive, open data only (TCGA + CPTAC)",667,369,0.828,0.787,0.865
-all,owner rule,667,369,0.783,0.743,0.82
-all,additive (ships) minus NMDetective-A,667,369,0.001,-0.024,0.024
-all,additive (ships) minus owner rule,667,369,0.035,0.012,0.055
-all,additive (ships) minus VEP NMD call,667,369,0.054,0.029,0.081
-all,additive (ships) minus Guideliner v2 class,667,369,0.053,0.027,0.08
-all,monotone GBM d3 minus NMDetective-A,667,369,0.011,-0.013,0.038
-all,monotone GBM d3 minus owner rule,667,369,0.045,0.024,0.064
-all,monotone GBM d3 minus VEP NMD call,667,369,0.064,0.039,0.089
-all,monotone GBM d3 minus Guideliner v2 class,667,369,0.063,0.038,0.088
-all,"additive, open data only (TCGA + CPTAC) minus NMDetective-A",667,369,0.011,-0.016,0.037
-all,"additive, open data only (TCGA + CPTAC) minus owner rule",667,369,0.045,0.021,0.067
-all,"additive, open data only (TCGA + CPTAC) minus VEP NMD call",667,369,0.064,0.035,0.092
-all,"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",667,369,0.063,0.037,0.092
-start-proximal zone (< 150 nt),NMDetective-A,76,21,0.488,0.332,0.651
-start-proximal zone (< 150 nt),NMDetective-B,76,21,0.495,0.434,0.545
-start-proximal zone (< 150 nt),VEP NMD call,76,21,0.563,0.432,0.702
-start-proximal zone (< 150 nt),Guideliner v2 class,76,21,0.563,0.437,0.701
-start-proximal zone (< 150 nt),owner rule,76,21,0.563,0.436,0.713
-start-proximal zone (< 150 nt),additive (ships),76,21,0.636,0.487,0.786
-start-proximal zone (< 150 nt),monotone GBM d3,76,21,0.616,0.438,0.774
-start-proximal zone (< 150 nt),heavy GBM (comparison),76,21,0.616,0.432,0.77
-start-proximal zone (< 150 nt),"additive, no reinitiation",76,21,0.614,0.443,0.767
-start-proximal zone (< 150 nt),"additive, no gene features",76,21,0.559,0.403,0.734
-start-proximal zone (< 150 nt),"additive, germline only",76,21,0.59,0.418,0.769
-start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC)",76,21,0.647,0.454,0.805
-start-proximal zone (< 150 nt),owner rule,76,21,0.563,0.433,0.705
-start-proximal zone (< 150 nt),additive (ships) minus NMDetective-A,76,21,0.148,-0.011,0.296
-start-proximal zone (< 150 nt),additive (ships) minus owner rule,76,21,0.073,-0.125,0.247
-start-proximal zone (< 150 nt),additive (ships) minus VEP NMD call,76,21,0.073,-0.114,0.243
-start-proximal zone (< 150 nt),additive (ships) minus Guideliner v2 class,76,21,0.073,-0.111,0.252
-start-proximal zone (< 150 nt),monotone GBM d3 minus NMDetective-A,76,21,0.127,-0.06,0.305
-start-proximal zone (< 150 nt),monotone GBM d3 minus owner rule,76,21,0.052,-0.164,0.242
-start-proximal zone (< 150 nt),monotone GBM d3 minus VEP NMD call,76,21,0.052,-0.149,0.258
-start-proximal zone (< 150 nt),monotone GBM d3 minus Guideliner v2 class,76,21,0.052,-0.172,0.249
-start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus NMDetective-A",76,21,0.158,-0.007,0.32
-start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus owner rule",76,21,0.084,-0.13,0.255
-start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus VEP NMD call",76,21,0.084,-0.113,0.277
-start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",76,21,0.084,-0.126,0.266
-beyond 150 nt,NMDetective-A,591,348,0.822,0.778,0.861
-beyond 150 nt,NMDetective-B,591,348,0.791,0.745,0.833
-beyond 150 nt,VEP NMD call,591,348,0.77,0.726,0.811
-beyond 150 nt,Guideliner v2 class,591,348,0.772,0.73,0.813
-beyond 150 nt,owner rule,591,348,0.774,0.731,0.813
-beyond 150 nt,additive (ships),591,348,0.815,0.765,0.857
-beyond 150 nt,monotone GBM d3,591,348,0.829,0.783,0.869
-beyond 150 nt,heavy GBM (comparison),591,348,0.821,0.777,0.86
-beyond 150 nt,"additive, no reinitiation",591,348,0.82,0.769,0.862
-beyond 150 nt,"additive, no gene features",591,348,0.784,0.737,0.831
-beyond 150 nt,"additive, germline only",591,348,0.806,0.761,0.849
-beyond 150 nt,"additive, open data only (TCGA + CPTAC)",591,348,0.827,0.781,0.865
+all,NMDetective-A,667,369,0.817,0.774,0.852
+all,NMDetective-B,667,369,0.795,0.754,0.836
+all,VEP NMD call,667,369,0.764,0.727,0.8
+all,Guideliner v2 class,667,369,0.765,0.724,0.804
+all,owner rule,667,369,0.783,0.744,0.821
+all,additive (ships),667,369,0.812,0.767,0.853
+all,monotone GBM d3,667,369,0.827,0.792,0.862
+all,heavy GBM (comparison),667,369,0.826,0.789,0.862
+all,"additive, no reinitiation",667,369,0.821,0.779,0.857
+all,"additive, no gene features",667,369,0.797,0.749,0.834
+all,"additive, germline only",667,369,0.805,0.759,0.847
+all,"additive, open data only (TCGA + CPTAC)",667,369,0.826,0.784,0.863
+all,owner rule,667,369,0.783,0.748,0.822
+all,additive (ships) minus NMDetective-A,667,369,-0.004,-0.031,0.022
+all,additive (ships) minus owner rule,667,369,0.029,0.006,0.051
+all,additive (ships) minus VEP NMD call,667,369,0.049,0.022,0.076
+all,additive (ships) minus Guideliner v2 class,667,369,0.047,0.018,0.076
+all,monotone GBM d3 minus NMDetective-A,667,369,0.011,-0.012,0.036
+all,monotone GBM d3 minus owner rule,667,369,0.044,0.023,0.066
+all,monotone GBM d3 minus VEP NMD call,667,369,0.064,0.038,0.088
+all,monotone GBM d3 minus Guideliner v2 class,667,369,0.062,0.037,0.09
+all,"additive, open data only (TCGA + CPTAC) minus NMDetective-A",667,369,0.009,-0.017,0.035
+all,"additive, open data only (TCGA + CPTAC) minus owner rule",667,369,0.043,0.019,0.066
+all,"additive, open data only (TCGA + CPTAC) minus VEP NMD call",667,369,0.062,0.034,0.091
+all,"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",667,369,0.061,0.035,0.088
+start-proximal zone (< 150 nt),NMDetective-A,76,21,0.488,0.33,0.653
+start-proximal zone (< 150 nt),NMDetective-B,76,21,0.495,0.433,0.55
+start-proximal zone (< 150 nt),VEP NMD call,76,21,0.563,0.428,0.695
+start-proximal zone (< 150 nt),Guideliner v2 class,76,21,0.563,0.429,0.699
+start-proximal zone (< 150 nt),owner rule,76,21,0.563,0.425,0.704
+start-proximal zone (< 150 nt),additive (ships),76,21,0.627,0.455,0.785
+start-proximal zone (< 150 nt),monotone GBM d3,76,21,0.609,0.44,0.778
+start-proximal zone (< 150 nt),heavy GBM (comparison),76,21,0.661,0.493,0.798
+start-proximal zone (< 150 nt),"additive, no reinitiation",76,21,0.611,0.445,0.776
+start-proximal zone (< 150 nt),"additive, no gene features",76,21,0.554,0.406,0.729
+start-proximal zone (< 150 nt),"additive, germline only",76,21,0.602,0.412,0.778
+start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC)",76,21,0.66,0.481,0.814
+start-proximal zone (< 150 nt),owner rule,76,21,0.563,0.426,0.705
+start-proximal zone (< 150 nt),additive (ships) minus NMDetective-A,76,21,0.139,-0.01,0.291
+start-proximal zone (< 150 nt),additive (ships) minus owner rule,76,21,0.064,-0.106,0.235
+start-proximal zone (< 150 nt),additive (ships) minus VEP NMD call,76,21,0.064,-0.122,0.246
+start-proximal zone (< 150 nt),additive (ships) minus Guideliner v2 class,76,21,0.064,-0.12,0.244
+start-proximal zone (< 150 nt),monotone GBM d3 minus NMDetective-A,76,21,0.12,-0.089,0.322
+start-proximal zone (< 150 nt),monotone GBM d3 minus owner rule,76,21,0.045,-0.167,0.244
+start-proximal zone (< 150 nt),monotone GBM d3 minus VEP NMD call,76,21,0.045,-0.174,0.253
+start-proximal zone (< 150 nt),monotone GBM d3 minus Guideliner v2 class,76,21,0.045,-0.163,0.236
+start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus NMDetective-A",76,21,0.171,0.012,0.325
+start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus owner rule",76,21,0.097,-0.099,0.278
+start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus VEP NMD call",76,21,0.097,-0.117,0.276
+start-proximal zone (< 150 nt),"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",76,21,0.097,-0.106,0.276
+beyond 150 nt,NMDetective-A,591,348,0.822,0.779,0.861
+beyond 150 nt,NMDetective-B,591,348,0.791,0.747,0.834
+beyond 150 nt,VEP NMD call,591,348,0.77,0.725,0.809
+beyond 150 nt,Guideliner v2 class,591,348,0.772,0.728,0.811
 beyond 150 nt,owner rule,591,348,0.774,0.73,0.815
-beyond 150 nt,additive (ships) minus NMDetective-A,591,348,-0.007,-0.036,0.025
-beyond 150 nt,additive (ships) minus owner rule,591,348,0.041,0.017,0.067
-beyond 150 nt,additive (ships) minus VEP NMD call,591,348,0.045,0.02,0.074
-beyond 150 nt,additive (ships) minus Guideliner v2 class,591,348,0.043,0.019,0.069
-beyond 150 nt,monotone GBM d3 minus NMDetective-A,591,348,0.007,-0.021,0.033
-beyond 150 nt,monotone GBM d3 minus owner rule,591,348,0.055,0.034,0.079
-beyond 150 nt,monotone GBM d3 minus VEP NMD call,591,348,0.059,0.036,0.082
-beyond 150 nt,monotone GBM d3 minus Guideliner v2 class,591,348,0.057,0.034,0.08
-beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus NMDetective-A",591,348,0.004,-0.029,0.035
-beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus owner rule",591,348,0.053,0.027,0.079
-beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus VEP NMD call",591,348,0.057,0.029,0.082
-beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",591,348,0.055,0.03,0.083
+beyond 150 nt,additive (ships),591,348,0.808,0.756,0.855
+beyond 150 nt,monotone GBM d3,591,348,0.829,0.782,0.87
+beyond 150 nt,heavy GBM (comparison),591,348,0.824,0.783,0.862
+beyond 150 nt,"additive, no reinitiation",591,348,0.82,0.775,0.864
+beyond 150 nt,"additive, no gene features",591,348,0.787,0.735,0.832
+beyond 150 nt,"additive, germline only",591,348,0.802,0.752,0.848
+beyond 150 nt,"additive, open data only (TCGA + CPTAC)",591,348,0.824,0.779,0.864
+beyond 150 nt,owner rule,591,348,0.774,0.731,0.817
+beyond 150 nt,additive (ships) minus NMDetective-A,591,348,-0.014,-0.045,0.017
+beyond 150 nt,additive (ships) minus owner rule,591,348,0.035,0.009,0.061
+beyond 150 nt,additive (ships) minus VEP NMD call,591,348,0.039,0.013,0.064
+beyond 150 nt,additive (ships) minus Guideliner v2 class,591,348,0.037,0.012,0.065
+beyond 150 nt,monotone GBM d3 minus NMDetective-A,591,348,0.007,-0.018,0.034
+beyond 150 nt,monotone GBM d3 minus owner rule,591,348,0.056,0.034,0.077
+beyond 150 nt,monotone GBM d3 minus VEP NMD call,591,348,0.06,0.037,0.084
+beyond 150 nt,monotone GBM d3 minus Guideliner v2 class,591,348,0.058,0.037,0.081
+beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus NMDetective-A",591,348,0.002,-0.027,0.031
+beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus owner rule",591,348,0.05,0.022,0.076
+beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus VEP NMD call",591,348,0.054,0.027,0.08
+beyond 150 nt,"additive, open data only (TCGA + CPTAC) minus Guideliner v2 class",591,348,0.052,0.025,0.079

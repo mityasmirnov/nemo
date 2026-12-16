@@ -1,4 +1,4 @@
 source,target,units,genes,frameshift,y_median
 cptac_protein,protein,12190,5463,5237,0.501
 cptac_rna,rna,21027,8646,9273,0.393
-tcga_rna,rna,135311,13755,57571,0.889
+tcga_rna,rna,135311,13755,57571,0.695

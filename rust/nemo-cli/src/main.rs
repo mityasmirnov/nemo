@@ -21,20 +21,26 @@ fn open(path: &str) -> Box<dyn BufRead> {
     }
 }
 
-/// gene table: gene_id (as in the GTF, with version) -> (loeuf, log2tpm); header: gene_id symbol loeuf log2tpm
+/// gene table: gene_id (as in the GTF, with version) -> (loeuf, log2tpm); columns found by header name (loeuf optional)
 fn gene_inputs(path: &str) -> HashMap<String, (f64, f64)> {
     let mut m = HashMap::new();
+    let mut ig = 0usize;
+    let mut il: Option<usize> = None;
+    let mut it = 0usize;
     for (i, line) in open(path).lines().enumerate() {
         let line = line.unwrap();
+        let f: Vec<&str> = line.split('\t').collect();
         if i == 0 {
+            ig = f.iter().position(|h| *h == "gene_id").unwrap_or(0);
+            il = f.iter().position(|h| *h == "loeuf");
+            it = f.iter().position(|h| *h == "log2tpm").unwrap_or(f.len() - 1);
             continue;
         }
-        let f: Vec<&str> = line.split('\t').collect();
-        if f.len() < 4 {
+        if f.len() <= it {
             continue;
         }
         let p = |s: &str| s.parse::<f64>().unwrap_or(f64::NAN);
-        m.insert(f[0].to_string(), (p(f[2]), p(f[3])));
+        m.insert(f[ig].to_string(), (il.map(|c| p(f[c])).unwrap_or(f64::NAN), p(f[it])));
     }
     m
 }
