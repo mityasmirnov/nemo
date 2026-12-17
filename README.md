@@ -78,7 +78,21 @@ AUROC for RNA decay (mutant-allele share < 0.3) on 668 in-house heterozygous sto
 Tables: `data/importance/`. Not claimed: better than NMDetective within 150 nt of the start (21 in-house events are too few to tell; on 4,778 tumour stop-gains NEMO is equal to NMDetective-A there).
 
 ## Citation
-See `CITATION.cff`. If you use NMDNemo please also cite the data and methods it builds on:
+Cite the tool as **NEMO** (its output column is called **NMDNemo**). Ready to copy:
+
+> Smirnov D. NEMO: Nonsense-mediated decay Escape MOdel (version 0.2.0) [software]. 2026. https://github.com/mityasmirnov/nemo
+
+```bibtex
+@software{smirnov_nemo_2026,
+  author  = {Smirnov, Dmitrii},
+  title   = {{NEMO}: Nonsense-mediated decay Escape {MOdel}},
+  year    = {2026},
+  version = {0.2.0},
+  url     = {https://github.com/mityasmirnov/nemo},
+  note    = {Output column NMDNemo}
+}
+```
+A DOI will be added with the first complete release. `CITATION.cff` carries the same information (GitHub's "Cite this repository" reads it). Please also cite the data and methods NEMO builds on (References below).
 
 ## References
 - Lindeboom RGH, Supek F, Lehner B. The rules and impact of nonsense-mediated mRNA decay in human cancers. Nat Genet 48, 1112-1118 (2016). https://doi.org/10.1038/ng.3664

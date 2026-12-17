@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use NEMO, please cite it as below."
+message: "If you use NEMO (output column NMDNemo), please cite it as below."
 title: "NEMO: Nonsense-mediated decay Escape MOdel"
 abstract: "A light linear model of how much of a premature stop's RNA is decayed (output column NMDNemo), fitted on public tumour data."
 authors:
