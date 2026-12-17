@@ -4,6 +4,8 @@ pub mod features;
 pub mod gtf;
 pub mod json;
 pub mod model;
+pub mod stop;
 
 pub use features::{ptc_features, Ptc, Structure};
 pub use model::Model;
+pub use stop::{after_removal, mutant_stop, stop_status, StopStatus};

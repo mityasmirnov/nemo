@@ -112,3 +112,34 @@ def restart_features(cds, stop_cds_nt):
         if cds[3 * i:3 * i + 3] == "ATG":
             return float(i + 1), i / n_aa
     return np.nan, np.nan
+
+
+# ---- mis-spliced mRNA, new stops of frameshifts (mirror of the Guideliner prepare functions; the Rust core implements the same)
+def after_removal(S, a, b):
+    """Structure of the mis-spliced mRNA that lacks transcript interval a..b (1-based, inclusive): exon lengths lose the removed
+    bases (an emptied exon disappears), the CDS loses its removed coding bases, a removed 5'UTR part moves the CDS start."""
+    lens, acc = [], 0
+    for n in S.exon_lens:
+        s, e = acc + 1, acc + n; acc += n
+        m = n - max(0, min(b, e) - max(a, s) + 1)
+        if m > 0: lens.append(m)
+    c1 = S.cds_start_tx; c2 = c1 + S.cds_len - 1
+    removed_cds = max(0, min(b, c2) - max(a, c1) + 1)
+    removed_5utr = max(0, min(b, c1 - 1) - a + 1) if a < c1 else 0
+    return Structure(tuple(lens), c1 - removed_5utr, S.cds_len - removed_cds)
+
+
+def mutant_stop(cds, cs, ce, alt):
+    """First in-frame stop (1-based CDS position of its first nt) of the mutant CDS, searched from the codon holding the variant.
+    cs, ce = VEP cds_start / cds_end (an insertion has cs = ce + 1); alt = allele on the transcript strand ('' when deleted). None if there is none."""
+    mut = cds[:cs - 1] + alt + cds[ce:]
+    for i in range(3 * ((cs - 1) // 3), len(mut) - 2, 3):
+        if mut[i:i + 3].upper() in ("TAA", "TAG", "TGA"):
+            return i + 1
+    return None
+
+
+def stop_status(p, cds_len):
+    """'premature' (scored), 'at_normal_stop' (the new stop is the normal stop codon or beyond it) or 'no_stop' (no stop in the mutant CDS)."""
+    if p is None: return "no_stop"
+    return "premature" if 1 <= p <= cds_len - 3 else "at_normal_stop"

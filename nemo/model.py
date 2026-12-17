@@ -25,7 +25,8 @@ def design(d):
 class Nemo:
     version = "nemo-sparse-0.1"
 
-    def __init__(self, coef=None, intercept=0.0, medians=None, knots=None, features=None):
+    def __init__(self, coef=None, intercept=0.0, medians=None, knots=None, features=None, version=None):
+        if version: self.version = version
         self.features = list(features or FEATURES); assert set(self.features) <= set(FEATURES), "unknown number in the model"
         self.coef = np.asarray(coef if coef is not None else np.zeros(len(self.features)), float); self.intercept = float(intercept)
         self.medians = dict(medians or {c: 0.0 for c in FEATURES}); self.knots = knots  # knots = {"x": [...], "p": [...]} monotone map or None
@@ -50,7 +51,7 @@ class Nemo:
 
     @classmethod
     def from_dict(cls, d):
-        return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"), d["features"])
+        return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"), d["features"], d.get("version"))
 
 
 def load_open(version="0.2"):

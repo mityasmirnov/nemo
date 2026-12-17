@@ -52,10 +52,26 @@ fn gene_vals(g: &HashMap<String, (f64, f64)>, gene_id: &str) -> (f64, f64) {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: nemo <compare|scan|score> --model M.json --gtf G.gtf|- --gene-inputs T.tsv [options]");
+        eprintln!("usage: nemo <compare|scan|score|quality> --model M.json --gtf G.gtf|- --gene-inputs T.tsv [options]");
         exit(2);
     }
     let cmd = args[1].as_str();
+    if cmd == "quality" {
+        // transcript_id, structure quality (ok or reasons), one row per transcript with a CDS
+        let gtf = arg(&args, "--gtf").unwrap_or_else(|| {
+            eprintln!("--gtf required");
+            exit(2)
+        });
+        let tx = load_structures(open(&gtf), None);
+        let mut ids: Vec<&String> = tx.keys().collect();
+        ids.sort();
+        let out = io::stdout();
+        let mut w = BufWriter::new(out.lock());
+        for id in ids {
+            writeln!(w, "{}\t{}", id, tx[id].quality).unwrap();
+        }
+        return;
+    }
     let model = Model::from_file(&arg(&args, "--model").unwrap_or_else(|| {
         eprintln!("--model required");
         exit(2)
@@ -64,6 +80,7 @@ fn main() {
         eprintln!("model: {}", e);
         exit(2)
     });
+    eprintln!("nemo model {} ({} numbers)", model.version, model.features.len());
     let genes = arg(&args, "--gene-inputs").map(|p| gene_inputs(&p)).unwrap_or_default();
     let gtf_path = arg(&args, "--gtf").unwrap_or_else(|| {
         eprintln!("--gtf required");

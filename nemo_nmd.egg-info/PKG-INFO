@@ -1,0 +1,130 @@
+Metadata-Version: 2.4
+Name: nemo-nmd
+Version: 0.2.0
+Summary: NEMO: Nonsense-mediated decay Escape MOdel (output column NMDNemo)
+Author: Dmitrii Smirnov
+License: MIT
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: numpy>=1.26
+Requires-Dist: pandas>=2.1
+Provides-Extra: test
+Requires-Dist: pytest>=8; extra == "test"
+Provides-Extra: refit
+Requires-Dist: scikit-learn>=1.4; extra == "refit"
+Provides-Extra: figures
+Requires-Dist: matplotlib>=3.8; extra == "figures"
+Dynamic: license-file
+
+# NEMO
+
+**NEMO** (*Nonsense-mediated decay Escape MOdel*) predicts how much of a premature stop's RNA is decayed. It is a light CPU model: nine numbers per stop (eight from the transcript, one from a public gene table) and a linear score. The output column is **NMDNemo**. Abbreviations: [GLOSSARY.md](GLOSSARY.md).
+
+> **Version note (2026-12-16).** v0.2 supersedes v0.1. v0.1 (eleven numbers incl. LOEUF) was fitted with a biased TCGA target (the copy-number adjustment of the tumour table omitted its intercept, inflating the decayed share by about 0.08 / VAF); it is kept only as `nemo/data/nemo_open_v0.1_superseded.json`. v0.2 is refitted on the corrected target and drops LOEUF and the distance to the last junction (no loss of accuracy, simpler, faster).
+
+![NEMO schema](figures/nemo_schema.png)
+
+*Left to right: x = the stop's transcript (exons, junctions), then the nine numbers, then the score and its four flag weights, then AUROC (x) of NEMO and the comparators (y) on 668 in-house fibroblast stop-gains (point = AUROC, bar = 95 % gene-bootstrap CI). The weights are fitted on TCGA and CPTAC only; the in-house fibroblasts only check them.*
+
+## What it does
+- Scores a stop-gain or a frameshift's new stop by the expected share of its RNA that is decayed (0 = escapes, 1 = fully decayed), from the transcript structure plus one gene number (fibroblast expression).
+- Equal to NMDetective-A on in-house stop-gains (AUROC 0.817 vs 0.817) and above the rule-based calls (0.76-0.78); one JSON file of 9 weights, numpy only; a Rust implementation scores 3 million stops per second on one core.
+- Open data only: the shipped weights are fitted on TCGA and CPTAC; no in-house data are in them. It is a ranking score, not a calibrated probability.
+
+## Installation
+```
+pip install .            # Python >= 3.10, numpy >= 1.26, pandas >= 2.1
+pip install ".[test]" && pytest
+```
+Rust (optional, no Python needed): `cd rust && cargo build --release` (std only; tested with rustc 1.100); the pyo3 library is built with `maturin build --release` in `rust/nemo-py`. See [rust/README.md](rust/README.md).
+
+## Usage
+`nemo.nmdnemo(structure, stop_cds_nt, log2tpm=...)` scores one stop. A transcript is described by its exon lengths (5' to 3', UTRs included), the transcript position of the first coding base, and the coding length including the stop codon. This example is run as a test (`python -m doctest README.md`).
+
+```python
+>>> import nemo
+>>> S = nemo.Structure(exon_lens=(180, 120, 150, 140, 200, 410), cds_start_tx=60, cds_len=900)
+>>> round(nemo.nmdnemo(S, 400, log2tpm=4.1), 3)   # stop in the middle of the gene, upstream of the junctions: decay
+0.59
+>>> round(nemo.nmdnemo(S, 860, log2tpm=4.1), 3)   # stop in the last exon: escape
+0.344
+>>> round(nemo.nmdnemo(S, 700, log2tpm=4.1), 3)   # within 50 nt of the last junction: escape
+0.276
+>>> nemo.nmdnemo(S, 899) is None                  # the last codon is the normal stop
+True
+
+```
+
+For many variants use `nemo.load_open().score(frame)` with the columns of `nemo.model.design` (see `tests/test_vector.tsv`: 300 synthetic stops on MANE Select transcripts, each row with the numbers and the expected score). `nemo.load_structures(gtf, transcript_ids)` reads exon / CDS structures from a GENCODE GTF. Command line: `nemo scan | compare | score` (Rust, see `rust/`).
+
+## Inputs and outputs
+| item | content |
+|---|---|
+| input | transcript structure (exon lengths, first coding base, coding length), stop position in the coding sequence (frameshift: the new stop), log2 fibroblast expression of the gene |
+| the nine numbers | log stop position; last exon; ≤ 50 nt before the last junction; single exon; stop < 150 nt from the start; log length of the stop's exon; junctions downstream (cap 30); stop position / coding length; log2(TPM + 1) |
+| output | `NMDNemo` = intercept + sum(weight × number); a missing expression uses the median stored in the JSON |
+| gene table | `nemo/data/gene_inputs.tsv.gz`: gene id, symbol, log2 expression for 19,299 genes with a MANE Select transcript (GENCODE v50) |
+
+## Data sources
+| source | version | licence / access | what this repository redistributes | link |
+|---|---|---|---|---|
+| TCGA PanCanAtlas somatic calls | MC3 / PanCanAtlas | open access | fitted weights only | https://gdc.cancer.gov/about-data/publications/pancanatlas |
+| CPTAC pan-cancer | harmonised release | open access | fitted weights only | https://proteomic.datacommons.cancer.gov |
+| GENCODE | v19 (TCGA), v50 (rest) | open | none (the test vector holds derived feature values) | https://www.gencodegenes.org |
+| GTEx expression (cultured fibroblasts, median TPM) | v10 | open access | gene table column (log2 TPM) | https://gtexportal.org |
+| gnomAD constraint (LOEUF) | v4 | open | only in the superseded v0.1 file | https://gnomad.broadinstitute.org |
+| in-house fibroblast RNA-seq with exomes | local | not public | aggregate benchmark numbers only | none |
+| NMDetective (comparator) | v2 | licence not stated | nothing | https://doi.org/10.1038/s41588-019-0517-5 |
+
+## Benchmarks
+AUROC for RNA decay (mutant-allele share < 0.3) on 668 in-house heterozygous stop-gains (370 with decay), 95 % gene-bootstrap CI; the shipped model was fitted without the genes of the test fold: **0.817 (0.779-0.851)**. NMDetective-A 0.817, NMDetective-B 0.795, transparent rule 0.783, Guideliner class 0.765, VEP NMD call 0.764. Numbers: `data/nemo_primary_auroc.csv`, `data/nemo_extra_auroc.csv`, `data/nemo_export_summary.json`.
+
+![AUROC and weights](figures/nemo_performance.png)
+
+*A: x = AUROC, y = predictor, point = AUROC, bar = 95 % gene-bootstrap CI; grey = comparators, indigo = model classes fitted on all sources, teal = the shipped model. B: x = weight of each of the nine numbers, y = number.*
+
+![Observed targets](figures/nemo_targets.png)
+
+*x = stop distance from the start codon (nt), y = share lost per mutant allele; blue = RNA decayed share (TCGA, corrected target), red-orange = protein share lost (CPTAC); bars = 95 % CI.*
+
+**What carries the score.** Shuffling the last-exon flag takes the in-house AUROC from 0.82 to chance; start-proximal, the 50-nt rule, expression and exon length follow. LOEUF adds nothing once the other numbers are in (removing it changes the AUROC by +0.001, CI -0.001 to +0.002), the gain of the gene numbers comes from expression (removing it: -0.010, CI -0.017 to -0.004). UTR lengths, junctions in the 3'UTR, reinitiation, isoform and transcript-start counts, the uORF count and the gnomAD flagship scores PEPPER / OMELET add nothing measurable. Leaving one cancer type out costs at most 0.019 AUROC. A public-only recalibration does not give a probability that holds in-house, so the score stays a ranking.
+
+![Importance](figures/nemo_importance.png)
+
+*y = the numbers of the 11-number model used for the importance analysis; point = estimate, bar = 95 % gene-bootstrap CI. Left: x = AUROC lost when the number is shuffled. Right: x = AUROC change when the number is removed and the model refitted.*
+
+Tables: `data/importance/`. Not claimed: better than NMDetective within 150 nt of the start (21 in-house events are too few to tell; on 4,778 tumour stop-gains NEMO is equal to NMDetective-A there).
+
+## Citation
+Cite the tool as **NEMO** (its output column is called **NMDNemo**). Ready to copy:
+
+> Smirnov D. NEMO: Nonsense-mediated decay Escape MOdel (version 0.2.0) [software]. 2026. https://github.com/mityasmirnov/nemo
+
+```bibtex
+@software{smirnov_nemo_2026,
+  author  = {Smirnov, Dmitrii},
+  title   = {{NEMO}: Nonsense-mediated decay Escape {MOdel}},
+  year    = {2026},
+  version = {0.2.0},
+  url     = {https://github.com/mityasmirnov/nemo},
+  note    = {Output column NMDNemo}
+}
+```
+A DOI will be added with the first complete release. `CITATION.cff` carries the same information (GitHub's "Cite this repository" reads it). Please also cite the data and methods NEMO builds on (References below).
+
+## References
+- Lindeboom RGH, Supek F, Lehner B. The rules and impact of nonsense-mediated mRNA decay in human cancers. Nat Genet 48, 1112-1118 (2016). https://doi.org/10.1038/ng.3664
+- Lindeboom RGH, Vermeulen M, Lehner B, Supek F. The impact of nonsense-mediated mRNA decay on genetic disease, gene editing and cancer immunotherapy. Nat Genet 51, 1645-1651 (2019). https://doi.org/10.1038/s41588-019-0517-5
+- GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. Science 369, 1318-1330 (2020). https://doi.org/10.1126/science.aaz1776
+- Frankish A et al. GENCODE 2021. Nucleic Acids Res 49, D916-D923 (2021). https://doi.org/10.1093/nar/gkaa1087
+- Morales J et al. A joint NCBI and EMBL-EBI transcript set for clinical genomics and research (MANE). Nature 604, 310-315 (2022). https://doi.org/10.1038/s41586-022-04558-8
+- Ellrott K et al. Scalable open science approach for mutation calling of tumor exomes using multiple genomic pipelines. Cell Syst 6, 271-281 (2018). https://doi.org/10.1016/j.cels.2018.03.002
+- Li Y et al. Proteogenomic data and resources for pan-cancer analysis. Cancer Cell 41, 1397-1406 (2023). https://doi.org/10.1016/j.ccell.2023.06.009
+- Karczewski KJ et al. The mutational constraint spectrum quantified from variation in 141,456 humans. Nature 581, 434-443 (2020) and Chen S et al. Nature 625, 92-100 (2024) (LOEUF, superseded v0.1 only). https://doi.org/10.1038/s41586-020-2308-7, https://doi.org/10.1038/s41586-023-06045-0
+
+## Licence
+MIT, see `LICENSE`. Contact: open an issue. Dmitrii Smirnov, ORCID 0000-0002-5802-844X.
+
+## Files
+`nemo/` Python package (scorer, transcript features, open weights, gene table); `rust/` Rust core, command line and Python library (exact against the Python reference on 4.78 million stops); `tests/`; `figures/make_figures.py` regenerates the benchmark figures from `data/*.csv|json`; `figures/schema_kit.py` is the house-style drawing kit.

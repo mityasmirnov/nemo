@@ -8,6 +8,9 @@ pub struct TxInfo {
     pub gene_id: String,
     pub gene_name: String,
     pub structure: Structure,
+    /// "ok" or the ';'-joined reasons the transcript model is incomplete or special (cds_start_NF, cds_end_NF, mrna_end_NF,
+    /// cds_not_multiple_of_3, readthrough, selenoprotein), as Guideliner's NMDNemo_structure_quality
+    pub quality: String,
 }
 
 struct Build {
@@ -18,6 +21,29 @@ struct Build {
     exons: Vec<(i64, i64)>,
     cds: Vec<(i64, i64)>,
     stop: bool,
+    tags: HashSet<String>,
+    sec: bool,
+    /// GTF frame of the 5'-most CDS feature and its 5' coordinate (an incomplete start is padded with (3 - frame) % 3 Ns)
+    cds5: Option<(i64, u8)>,
+}
+
+/// human selenoprotein genes (an in-frame UGA codes for selenocysteine there)
+const SELENOPROTEINS: [&str; 25] = ["GPX1", "GPX2", "GPX3", "GPX4", "GPX6", "TXNRD1", "TXNRD2", "TXNRD3", "DIO1", "DIO2", "DIO3", "SELENOF", "SELENOH", "SELENOI", "SELENOK", "SELENOM", "SELENON", "SELENOO", "SELENOP", "SELENOS", "SELENOT", "SELENOV", "SELENOW", "MSRB1", "SEPHS2"];
+
+/// all `tag "x"` values of a GTF attribute field
+fn tags(s: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = s;
+    while let Some(i) = rest.find("tag \"") {
+        let r = &rest[i + 5..];
+        if let Some(j) = r.find('"') {
+            out.push(&r[..j]);
+            rest = &r[j..];
+        } else {
+            break;
+        }
+    }
+    out
 }
 
 fn attr<'a>(s: &'a str, key: &str) -> Option<&'a str> {
@@ -48,7 +74,7 @@ pub fn load_structures<R: BufRead>(reader: R, want: Option<&HashSet<String>>) ->
             continue;
         }
         let f: Vec<&str> = line.splitn(9, '\t').collect();
-        if f.len() < 9 || !(f[2] == "exon" || f[2] == "CDS" || f[2] == "stop_codon") {
+        if f.len() < 9 || !(f[2] == "exon" || f[2] == "CDS" || f[2] == "stop_codon" || f[2] == "Selenocysteine") {
             continue;
         }
         let tid = match attr(f[8], "transcript_id").and_then(enst) {
@@ -68,7 +94,17 @@ pub fn load_structures<R: BufRead>(reader: R, want: Option<&HashSet<String>>) ->
             exons: Vec::new(),
             cds: Vec::new(),
             stop: false,
+            tags: HashSet::new(),
+            sec: false,
+            cds5: None,
         });
+        for t in tags(f[8]) {
+            e.tags.insert(t.to_string());
+        }
+        if f[2] == "Selenocysteine" {
+            e.sec = true;
+            continue;
+        }
         let (s, en) = match (f[3].parse::<i64>(), f[4].parse::<i64>()) {
             (Ok(s), Ok(en)) => (s, en),
             _ => continue,
@@ -81,7 +117,15 @@ pub fn load_structures<R: BufRead>(reader: R, want: Option<&HashSet<String>>) ->
                 }
                 e.exons.push((s, en));
             }
-            "CDS" => e.cds.push((s, en)),
+            "CDS" => {
+                e.cds.push((s, en));
+                let (key, plus) = if f[6] == "-" { (-en, false) } else { (s, true) };
+                let _ = plus;
+                let frame = f[7].parse::<u8>().unwrap_or(0);
+                if e.cds5.map_or(true, |(k, _)| key < k) {
+                    e.cds5 = Some((key, frame));
+                }
+            }
             _ => e.stop = true,
         }
     }
@@ -111,7 +155,24 @@ pub fn load_structures<R: BufRead>(reader: R, want: Option<&HashSet<String>>) ->
         };
         let cds_len: i64 = v.cds.iter().map(|(a, bb)| bb - a + 1).sum::<i64>() + if v.stop { 3 } else { 0 };
         let exon_lens: Vec<i64> = v.exons.iter().map(|(s, en)| en - s + 1).collect();
-        out.insert(tx, TxInfo { gene_id: v.gene_id, gene_name: v.gene_name, structure: Structure { exon_lens, cds_start_tx: tcds, cds_len } });
+        let mut why: Vec<&str> = Vec::new();
+        for (tag, name) in [("cds_start_NF", "cds_start_NF"), ("cds_end_NF", "cds_end_NF"), ("mRNA_end_NF", "mrna_end_NF")] {
+            if v.tags.contains(tag) {
+                why.push(name);
+            }
+        }
+        let pad = v.cds5.map_or(0, |(_, fr)| (3 - (fr as i64) % 3) % 3);
+        if (cds_len + pad) % 3 != 0 {
+            why.push("cds_not_multiple_of_3");
+        }
+        if v.tags.contains("readthrough_transcript") {
+            why.push("readthrough");
+        }
+        if v.sec || v.tags.contains("seleno") || SELENOPROTEINS.contains(&v.gene_name.as_str()) {
+            why.push("selenoprotein");
+        }
+        let quality = if why.is_empty() { "ok".to_string() } else { why.join(";") };
+        out.insert(tx, TxInfo { gene_id: v.gene_id, gene_name: v.gene_name, structure: Structure { exon_lens, cds_start_tx: tcds, cds_len }, quality });
     }
     out
 }
@@ -123,6 +184,16 @@ mod tests {
 
     fn line(f: &str, a: i64, b: i64, strand: &str, tx: &str) -> String {
         format!("chr1\tH\t{f}\t{a}\t{b}\t.\t{strand}\t0\tgene_id \"ENSG1.1\"; transcript_id \"{tx}\"; gene_name \"G\";\n")
+    }
+
+    #[test]
+    fn quality_reasons() {
+        let mut g = String::new();
+        let l = |f: &str, a: i64, b: i64, extra: &str| format!("chr1\tH\t{f}\t{a}\t{b}\t.\t+\t0\tgene_id \"ENSG1.1\"; transcript_id \"ENST00000000009.1\"; gene_name \"G\"; {extra}\n");
+        g += &l("exon", 100, 400, "tag \"cds_end_NF\"; tag \"readthrough_transcript\";");
+        g += &l("CDS", 150, 300, "tag \"cds_end_NF\";"); // 151 nt, no stop codon: not a multiple of 3
+        let m = load_structures(Cursor::new(g), None);
+        assert_eq!(m["ENST00000000009"].quality, "cds_end_NF;cds_not_multiple_of_3;readthrough");
     }
 
     #[test]
