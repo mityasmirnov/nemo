@@ -46,18 +46,18 @@ dependencies = [
 
 [[package]]
 name = "nemo-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nemo-core",
 ]
 
 [[package]]
 name = "nemo-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "nemo-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nemo-core",
  "pyo3",

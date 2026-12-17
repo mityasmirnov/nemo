@@ -91,3 +91,28 @@ pub fn feature_value(name: &str, p: &Ptc, loeuf: f64, log2tpm: f64) -> f64 {
         _ => f64::NAN,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::features::{ptc_features, Structure};
+
+    const M: &str = r#"{"version": "t", "features": ["last_exon", "log2tpm"], "coef": [-0.5, 0.01], "intercept": 0.7, "medians": {"last_exon": 0.0, "log2tpm": 3.0}, "knots": null}"#;
+
+    #[test]
+    fn score_and_median_fill() {
+        let m = Model::from_json_str(M).unwrap();
+        let t = Structure { exon_lens: vec![200, 300, 500], cds_start_tx: 1, cds_len: 900 };
+        let last = ptc_features(&t, 700).unwrap(); // transcript position 700: exon 3 -> last exon
+        let v = m.values(&last, f64::NAN, 4.0);
+        assert!((m.score(&v) - (0.7 - 0.5 + 0.04)).abs() < 1e-15);
+        let v = m.values(&last, f64::NAN, f64::NAN); // missing expression -> median 3.0
+        assert!((m.score(&v) - (0.7 - 0.5 + 0.03)).abs() < 1e-15);
+    }
+
+    #[test]
+    fn bad_models_are_rejected() {
+        assert!(Model::from_json_str(r#"{"features": ["a"], "coef": [1, 2], "intercept": 0, "medians": {"a": 0}}"#).is_err());
+        assert!(Model::from_json_str(r#"{"features": ["a"], "coef": [1], "intercept": 0, "medians": {}}"#).is_err());
+    }
+}

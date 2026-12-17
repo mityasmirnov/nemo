@@ -167,3 +167,19 @@ fn value(b: &[char], i: &mut usize) -> Result<Json, String> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_numbers_strings_nesting() {
+        let j = parse(r#" {"a": [1, -2.5e-3, "x\"y"], "b": {"c": null, "d": true}} "#).unwrap();
+        let a = j.get("a").and_then(Json::as_arr).unwrap();
+        assert_eq!(a[0].as_f64(), Some(1.0));
+        assert_eq!(a[1].as_f64(), Some(-2.5e-3));
+        assert_eq!(a[2].as_str(), Some("x\"y"));
+        assert_eq!(j.get("b").unwrap().get("d"), Some(&Json::Bool(true)));
+        assert!(parse("{").is_err() && parse("[1,]").is_err() && parse("1 2").is_err());
+    }
+}

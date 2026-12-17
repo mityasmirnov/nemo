@@ -115,3 +115,35 @@ pub fn load_structures<R: BufRead>(reader: R, want: Option<&HashSet<String>>) ->
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    fn line(f: &str, a: i64, b: i64, strand: &str, tx: &str) -> String {
+        format!("chr1\tH\t{f}\t{a}\t{b}\t.\t{strand}\t0\tgene_id \"ENSG1.1\"; transcript_id \"{tx}\"; gene_name \"G\";\n")
+    }
+
+    #[test]
+    fn plus_and_minus_strand_structures() {
+        let mut g = String::from("#comment\n");
+        // plus strand: exons 100-200, 300-400; CDS 150-200, 300-349; stop codon 350-352 (inside exon 2)
+        for (a, b) in [(100, 200), (300, 400)] { g += &line("exon", a, b, "+", "ENST00000000001.2"); }
+        g += &line("CDS", 150, 200, "+", "ENST00000000001.2"); g += &line("CDS", 300, 349, "+", "ENST00000000001.2"); g += &line("stop_codon", 350, 352, "+", "ENST00000000001.2");
+        // minus strand: same coordinates read from the right
+        for (a, b) in [(100, 200), (300, 400)] { g += &line("exon", a, b, "-", "ENST00000000002.1"); }
+        g += &line("CDS", 350, 400, "-", "ENST00000000002.1"); g += &line("CDS", 100, 149, "-", "ENST00000000002.1"); g += &line("stop_codon", 98, 100, "-", "ENST00000000002.1");
+        let m = load_structures(Cursor::new(g), None);
+        let p = &m["ENST00000000001"].structure;
+        assert_eq!(p.exon_lens, vec![101, 101]);
+        assert_eq!(p.cds_start_tx, 51); // 150 - 100 + 1
+        assert_eq!(p.cds_len, 51 + 50 + 3);
+        let n = &m["ENST00000000002"].structure;
+        assert_eq!(n.exon_lens, vec![101, 101]); // minus strand: exon 300-400 first
+        assert_eq!(n.cds_start_tx, 1); // coding starts at 400 = first base of the transcript
+        assert_eq!(n.cds_len, 51 + 50 + 3);
+        let only = load_structures(Cursor::new(line("exon", 1, 5, "+", "ENST00000000003.1")), None);
+        assert!(only.is_empty()); // no CDS: skipped
+    }
+}
