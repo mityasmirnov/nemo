@@ -96,4 +96,26 @@ mod tests {
         assert_eq!(stop_status(Some(16), 18), StopStatus::AtNormalStop);
         assert_eq!(stop_status(None, 18), StopStatus::NoStop);
     }
+
+    #[test]
+    fn status_fixtures_for_vep_rows() {
+        // ATG AAA TTT GGG CAG TAA (18 nt, normal stop codon at 16-18)
+        let cds = b"ATGAAATTTGGGCAGTAA";
+        let n = cds.len() as i64;
+        // stop_gained at the last sense codon: CAG -> TAG (C>T at 13): the new stop starts at 13 = cds_len - 5, a premature stop
+        let p = mutant_stop(cds, 13, 13, "T");
+        assert_eq!((p, stop_status(p, n)), (Some(13), StopStatus::Premature));
+        // 1-nt insertion of A inside the normal stop codon (TAA -> TAAA): the frame meets the normal stop at 16 and no earlier one
+        let p = mutant_stop(cds, 17, 16, "A");
+        assert_eq!((p, stop_status(p, n)), (Some(16), StopStatus::AtNormalStop));
+        // the same with G (TAA -> TGAA: TGA is a stop codon starting at 16): also the normal stop codon position
+        let p = mutant_stop(cds, 17, 16, "G");
+        assert_eq!((p, stop_status(p, n)), (Some(16), StopStatus::AtNormalStop));
+        // 1-nt deletion in the middle: the shifted frame never meets a stop in the CDS (the stop lies in the 3' UTR)
+        let p = mutant_stop(cds, 7, 7, "");
+        assert_eq!((p, stop_status(p, n)), (None, StopStatus::NoStop));
+        // a stop exactly at cds_len - 3 is still premature (it is the last base position a mutant stop may start on)
+        assert_eq!(stop_status(Some(n - 3), n), StopStatus::Premature);
+        assert_eq!(stop_status(Some(n - 2), n), StopStatus::AtNormalStop);
+    }
 }
