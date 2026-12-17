@@ -1,9 +1,9 @@
 """schema_kit: shared drawing kit for CowRD scientific schemas (hand-built SVG, no icons).
 
 Style source: the fastHPO site figures (2026-12-03, owner: "super, I want these for everything").
-Vendored from cowrd Scripts/figures/schema_kit.py (2026-12-09); house style: cowrd .claude/skills/scientific-schema/SKILL.md. Usage:
+Vendored house-style drawing kit (2026-12-09). Usage:
 
-    from Scripts.figures.schema_kit import Svg, C, ramp, logbar, render_png
+    from schema_kit import Svg, C, ramp, logbar, render_png
     s = Svg(1280, 600); s.title("AbProt", "One model explains every protein outlier.")
     ...; s.write("docs/projects/abprot/figures/abprot_schema.svg"); render_png(svg, png)
 
