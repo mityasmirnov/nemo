@@ -47,7 +47,9 @@ pub fn mutant_stop(cds: &[u8], cs: i64, ce: i64, alt: &str) -> Option<i64> {
 pub enum StopStatus {
     /// a premature stop inside the CDS: scored
     Premature,
-    /// the new stop is the normal stop codon or lies beyond it
+    /// the new stop is the normal stop codon or lies beyond it. A defensive branch: not produced on VEP rows (a stop_gained stop is
+    /// always before the normal stop; a net +1 / +2 frameshift never makes a stop at cds_len - 2; net -1 / -2 leaves an incomplete codon;
+    /// insertions inside the stop codon are called stop_retained_variant), reachable only from direct calls of `mutant_stop`.
     AtNormalStop,
     /// no stop in the mutant CDS (the reading frame runs on into the 3' UTR)
     NoStop,
