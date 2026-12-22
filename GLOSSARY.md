@@ -5,7 +5,7 @@
 |---|---|
 | **NEMO** | **N**onsense-mediated decay **E**scape **MO**del: a light CPU model of how much of a premature stop's RNA is decayed. |
 | **NMDNemo** | Name of the output column (no underscore): the NEMO score of a variant in Guideliner / AbProt tables. |
-| score | `intercept + sum(weight × value)` over the eleven features. About the RNA decayed share: 0 = escapes, 1 = fully decayed. |
+| score | `intercept + sum(weight × value)` over the numbers of the model (nine in v0.2). About the RNA decayed share: 0 = escapes, 1 = fully decayed. |
 | open-data model | The shipped weights: fitted on TCGA + CPTAC only. In-house fibroblasts only check them. |
 
 ## Biology
@@ -20,7 +20,7 @@
 | **50-nt rule** | A stop ≤ 50 nt upstream of the last junction escapes NMD. |
 | **last exon / single exon** | Stops in the last exon, or in a gene with one exon, escape NMD. |
 | **start-proximal** | Stop < 150 nt from the start codon (the zone where NMDetective does not discriminate). |
-| **reinitiation** | Translation restarting at the next in-frame AUG after an early stop (used in the larger model arms, not in the eleven). |
+| **reinitiation** | Translation restarting at the next in-frame AUG after an early stop (used in the larger model arms, not in the shipped numbers). |
 | **CDS / UTR** | Coding sequence / untranslated region. `fraction of CDS` = stop position ÷ CDS length. |
 | **nt / aa** | Nucleotide / amino acid. |
 | **AUG (ATG)** | Start codon. |
@@ -54,7 +54,7 @@
 | **AUROC** | Area under the ROC curve: chance a random decaying stop scores higher than a random escaping one (0.5 = chance, 1 = perfect). |
 | **CI** | Confidence interval. **Gene-bootstrap CI**: genes are resampled with replacement (1,000 times). |
 | **CV** | Cross-validation. **Gene-grouped CV**: all units of a gene sit in one fold, so test genes are never seen in training (5-fold × 5 repeats). |
-| **Ridge** | Linear regression with an L2 penalty; fits the eleven weights, one intercept per source (averaged out at prediction). |
+| **Ridge** | Linear regression with an L2 penalty; fits the weights, one intercept per source (averaged out at prediction). |
 | **GBM** | Gradient-boosted trees. *monotone GBM d3*: depth 3, each feature may only push the score one way. *heavy GBM*: a larger model, for comparison only. |
 | **NN 2×64** | Neural network with two hidden layers of 64 units (comparison). |
 | **ρ (Spearman)** | Rank correlation of the prediction with the observed decayed share. |
@@ -68,20 +68,20 @@
 | **Guideliner v2 class** | The NMD class table of Guideliner (version 2). |
 | **transparent rule** | Baseline: stop ≤ 100 nt from the start escapes, 100-150 nt partial, > 150 nt decayed; last exon, ≤ 50 nt and single exon override. |
 
-## The eleven features (`FEATURES` in the code)
-| Name in the JSON | Plain name | Sign of the weight |
-|---|---|---|
-| `last_exon` | stop in the last exon (0/1) | − (escapes) |
-| `within_50` | stop ≤ 50 nt before the last junction (0/1) | − |
-| `single_exon` | single-exon gene (0/1) | − |
-| `start_prox` | stop < 150 nt from the start codon (0/1) | − |
-| `d_last` | sign(d) × log(1 + \|d\|), d = nt from the stop to the last junction | − |
-| `log_exon_len` | log length of the exon holding the stop | − |
-| `log_stop` | log stop position in the CDS (nt) | + (small) |
-| `frac_cds` | stop position ÷ CDS length | + |
-| `n_junc_down` | exon junctions downstream of the stop (cap 30) | + (small) |
-| `loeuf` | LOEUF of the gene (gnomAD v4) | + (small) |
-| `log2tpm` | log2 expression in cultured fibroblasts (GTEx v10) | + |
+## The numbers (`FEATURES` in the code lists all known ones; v0.2 uses the nine marked in the last column; `loeuf` and `d_last` belong to the superseded v0.1)
+| Name in the JSON | Plain name | Sign of the weight | in v0.2 |
+|---|---|---|---|
+| `last_exon` | stop in the last exon (0/1) | − (escapes) | yes |
+| `within_50` | stop ≤ 50 nt before the last junction (0/1) | − | yes |
+| `single_exon` | single-exon gene (0/1) | − | yes |
+| `start_prox` | stop < 150 nt from the start codon (0/1) | − | yes |
+| `d_last` | sign(d) × log(1 + \|d\|), d = nt from the stop to the last junction | − | no |
+| `log_exon_len` | log length of the exon holding the stop | − | yes |
+| `log_stop` | log stop position in the CDS (nt) | + (small) | yes |
+| `frac_cds` | stop position ÷ CDS length | + | yes |
+| `n_junc_down` | exon junctions downstream of the stop (cap 30) | + (small) | yes |
+| `loeuf` | LOEUF of the gene (gnomAD v4) | + (small) | no |
+| `log2tpm` | log2 expression in cultured fibroblasts (GTEx v10) | + | yes |
 
 ## Project names
 | Abbreviation | Meaning |

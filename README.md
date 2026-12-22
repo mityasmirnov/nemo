@@ -2,11 +2,11 @@
 
 **NEMO** (*Nonsense-mediated decay Escape MOdel*) predicts how much of a premature stop's RNA is decayed. It is a light CPU model: nine numbers per stop (eight from the transcript, one from a public gene table) and a linear score. The output column is **NMDNemo**. Abbreviations: [GLOSSARY.md](GLOSSARY.md).
 
-> **Version note (2026-12-16).** v0.2 supersedes v0.1. v0.1 (eleven numbers incl. LOEUF) was fitted with a biased TCGA target (the copy-number adjustment of the tumour table omitted its intercept, inflating the decayed share by about 0.08 / VAF); it is kept only as `nemo/data/nemo_open_v0.1_superseded.json`. v0.2 is refitted on the corrected target and drops LOEUF and the distance to the last junction (no loss of accuracy, simpler, faster).
-
 ![NEMO schema](figures/nemo_schema.png)
 
 *Left to right: x = the stop's transcript (exons, junctions), then the nine numbers, then the score and its four flag weights, then AUROC (x) of NEMO and the comparators (y) on 668 in-house fibroblast stop-gains (point = AUROC, bar = 95 % gene-bootstrap CI). The weights are fitted on TCGA and CPTAC only; the in-house fibroblasts only check them.*
+
+> **Version note (2026-12-16).** v0.2 supersedes v0.1. v0.1 (eleven numbers incl. LOEUF) was fitted with a biased TCGA target (the copy-number adjustment of the tumour table omitted its intercept, inflating the decayed share by about 0.08 / VAF); it is kept only as `nemo/data/nemo_open_v0.1_superseded.json`. v0.2 is refitted on the corrected target and drops LOEUF and the distance to the last junction (no loss of accuracy, simpler, faster).
 
 ## What it does
 - Scores a stop-gain or a frameshift's new stop by the expected share of its RNA that is decayed (0 = escapes, 1 = fully decayed), from the transcript structure plus one gene number (fibroblast expression).
@@ -18,7 +18,7 @@
 pip install .            # Python >= 3.10, numpy >= 1.26, pandas >= 2.1
 pip install ".[test]" && pytest
 ```
-Rust (optional, no Python needed): `cd rust && cargo build --release` (std only; tested with rustc 1.100); the pyo3 library is built with `maturin build --release` in `rust/nemo-py`. See [rust/README.md](rust/README.md).
+Rust (optional, no Python needed): `cd rust && cargo build --release` (std only; tested with rustc 1.100.1); the pyo3 library is built with `maturin build --release` in `rust/nemo-py`. See [rust/README.md](rust/README.md).
 
 ## Usage
 `nemo.nmdnemo(structure, stop_cds_nt, log2tpm=...)` scores one stop. A transcript is described by its exon lengths (5' to 3', UTRs included), the transcript position of the first coding base, and the coding length including the stop codon. This example is run as a test (`python -m doctest README.md`).
@@ -48,15 +48,15 @@ For many variants use `nemo.load_open().score(frame)` with the columns of `nemo.
 | gene table | `nemo/data/gene_inputs.tsv.gz`: gene id, symbol, log2 expression for 19,299 genes with a MANE Select transcript (GENCODE v50) |
 
 ## Data sources
-| source | version | licence / access | what this repository redistributes | link |
+| source | version | licence / access | what this repository redistributes | citation |
 |---|---|---|---|---|
-| TCGA PanCanAtlas somatic calls | MC3 / PanCanAtlas | open access | fitted weights only | https://gdc.cancer.gov/about-data/publications/pancanatlas |
-| CPTAC pan-cancer | harmonised release | open access | fitted weights only | https://proteomic.datacommons.cancer.gov |
-| GENCODE | v19 (TCGA), v50 (rest) | open | none (the test vector holds derived feature values) | https://www.gencodegenes.org |
-| GTEx expression (cultured fibroblasts, median TPM) | v10 | open access | gene table column (log2 TPM) | https://gtexportal.org |
-| gnomAD constraint (LOEUF) | v4 | open | only in the superseded v0.1 file | https://gnomad.broadinstitute.org |
-| in-house fibroblast RNA-seq with exomes | local | not public | aggregate benchmark numbers only | none |
-| NMDetective (comparator) | v2 | licence not stated | nothing | https://doi.org/10.1038/s41588-019-0517-5 |
+| TCGA PanCanAtlas somatic calls | MC3 / PanCanAtlas | open access | fitted weights; binned aggregates of the observed decayed share by stop distance (`data/design1_tcga_bins.csv`); unit counts (`data/nemo_units_summary.csv`) | Ellrott et al. 2018 (below) |
+| CPTAC pan-cancer | harmonised release | open access | fitted weights; binned aggregates of the protein / RNA share lost by stop distance (`data/design1_cptac_bins.csv`) | Li et al. 2023 (below) |
+| GENCODE | v19 (TCGA), v50 (rest) | open | none (the test vector holds derived feature values for synthetic stops on MANE Select transcripts) | Frankish et al. 2021 (below) |
+| GTEx expression (cultured fibroblasts, median TPM) | v10 | open access | gene table column (log2 TPM, `nemo/data/gene_inputs.tsv.gz`) | GTEx Consortium 2020 (below) |
+| gnomAD constraint (LOEUF) | v4 | open | only in the superseded v0.1 file | Karczewski et al. 2020; Chen et al. 2024 (below) |
+| in-house fibroblast RNA-seq with exomes | local | not public | summarised benchmark results only (AUROC with CIs, event counts, importance tables: `data/*.csv`, `data/importance/`, the benchmark figures); no patient-level data, no sample or person identifiers, no cohort-fitted weights or probability map. Shown by owner decision (2026-12-22: summarised benchmark metrics are allowed in public benchmark docs) | none |
+| NMDetective (comparator) | v2 | licence not stated | nothing | Lindeboom et al. 2019 (below) |
 
 ## Benchmarks
 AUROC for RNA decay (mutant-allele share < 0.3) on 668 in-house heterozygous stop-gains (370 with decay), 95 % gene-bootstrap CI; the shipped model was fitted without the genes of the test fold: **0.817 (0.779-0.851)**. NMDetective-A 0.817, NMDetective-B 0.795, transparent rule 0.783, Guideliner class 0.765, VEP NMD call 0.764. Numbers: `data/nemo_primary_auroc.csv`, `data/nemo_extra_auroc.csv`, `data/nemo_export_summary.json`.
