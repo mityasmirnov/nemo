@@ -1,4 +1,4 @@
-//! Python bindings: `import nemo_rs`. Same arithmetic as the Rust core and the Python reference (tolerance 1e-9).
+//! Python bindings: `import nemo_rs`. Same arithmetic as the Rust core and the Python reference (tolerance 1e-9). Models: linear (v0.1 / v0.2) and spline (v0.3), chosen by the JSON.
 use nemo_core::gtf::load_structures;
 use nemo_core::{after_removal, mutant_stop, ptc_features, stop_status, Model, Structure};
 use pyo3::exceptions::PyValueError;
@@ -27,6 +27,12 @@ impl Nemo {
     #[getter]
     fn version(&self) -> String {
         self.model.version.clone()
+    }
+
+    /// "linear" (v0.1 / v0.2) or "spline" (v0.3)
+    #[getter]
+    fn kind(&self) -> &'static str {
+        self.model.kind()
     }
 
     #[getter]

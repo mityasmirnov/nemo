@@ -1,16 +1,18 @@
 # NEMO
 
-**NEMO** (*Nonsense-mediated decay Escape MOdel*) predicts how much of a premature stop's RNA is decayed. It is a light CPU model: nine numbers per stop (eight from the transcript, one from a public gene table) and a linear score. The output column is **NMDNemo**. Abbreviations: [GLOSSARY.md](GLOSSARY.md).
+**NEMO** (*Nonsense-mediated decay Escape MOdel*) predicts how much of a premature stop's RNA is decayed. It is a light CPU model: nine numbers per stop (eight from the transcript, one from a public gene table) and an additive spline score (v0.3; the linear v0.2 stays loadable). The output column is **NMDNemo**. Abbreviations: [GLOSSARY.md](GLOSSARY.md).
 
 ![NEMO schema](figures/nemo_schema.png)
 
 *Left to right: x = the stop's transcript (exons, junctions), then the nine numbers, then the score and its four flag weights, then AUROC (x) of NEMO and the comparators (y) on 668 in-house fibroblast stop-gains (point = AUROC, bar = 95 % gene-bootstrap CI). The weights are fitted on TCGA and CPTAC only; the in-house fibroblasts only check them.*
 
+> **Version note (2026-12-22, unreleased).** v0.3 = the same nine numbers with a smooth (spline) shape for each continuous number instead of a straight line; it is the default of `nemo.load_open()`. On a single frozen head-to-head on datasets used neither for fitting nor for tuning it was better than NMD-Scanner's random forest and NMDetective-A by a small margin (table below). v0.2 stays loadable (`nemo.load_open("0.2")`). v0.1 was withdrawn on 2026-12-16 (biased tumour target). No release or DOI exists yet for v0.3; the first complete release will carry the DOI.
+
 > **Version note (2026-12-16).** v0.2 supersedes v0.1. v0.1 (eleven numbers incl. LOEUF) was fitted with a biased TCGA target (the copy-number adjustment of the tumour table omitted its intercept, inflating the decayed share by about 0.08 / VAF); it is kept only as `nemo/data/nemo_open_v0.1_superseded.json`. v0.2 is refitted on the corrected target and drops LOEUF and the distance to the last junction (no loss of accuracy, simpler, faster).
 
 ## What it does
 - Scores a stop-gain or a frameshift's new stop by the expected share of its RNA that is decayed (0 = escapes, 1 = fully decayed), from the transcript structure plus one gene number (fibroblast expression).
-- Equal to NMDetective-A on in-house stop-gains (AUROC 0.817 vs 0.817) and above the rule-based calls (0.76-0.78); one JSON file of 9 weights, numpy only; a Rust implementation scores 3 million stops per second on one core.
+- v0.3 vs the comparators (frozen model, datasets never used for fitting or tuning): AUROC for decay 0.833 in-house stop-gains (NMD-Scanner random forest 0.799, NMDetective-A 0.818), 0.801 on Geuvadis + MAGE germline stops (0.788, 0.785), 0.724 on MMRF-TARGET (0.728, 0.710). The gains are small and not significant everywhere (see Benchmarks). One JSON file (29 weights, numpy only); a Rust implementation scores millions of stops per second on one core.
 - Open data only: the shipped weights are fitted on TCGA and CPTAC; no in-house data are in them. It is a ranking score, not a calibrated probability.
 
 ## Installation
@@ -27,11 +29,11 @@ Rust (optional, no Python needed): `cd rust && cargo build --release` (std only;
 >>> import nemo
 >>> S = nemo.Structure(exon_lens=(180, 120, 150, 140, 200, 410), cds_start_tx=60, cds_len=900)
 >>> round(nemo.nmdnemo(S, 400, log2tpm=4.1), 3)   # stop in the middle of the gene, upstream of the junctions: decay
-0.59
+0.558
 >>> round(nemo.nmdnemo(S, 860, log2tpm=4.1), 3)   # stop in the last exon: escape
-0.344
+0.321
 >>> round(nemo.nmdnemo(S, 700, log2tpm=4.1), 3)   # within 50 nt of the last junction: escape
-0.276
+0.286
 >>> nemo.nmdnemo(S, 899) is None                  # the last codon is the normal stop
 True
 
@@ -44,7 +46,7 @@ For many variants use `nemo.load_open().score(frame)` with the columns of `nemo.
 |---|---|
 | input | transcript structure (exon lengths, first coding base, coding length), stop position in the coding sequence (frameshift: the new stop), log2 fibroblast expression of the gene |
 | the nine numbers | log stop position; last exon; ≤ 50 nt before the last junction; single exon; stop < 150 nt from the start; log length of the stop's exon; junctions downstream (cap 30); stop position / coding length; log2(TPM + 1) |
-| output | `NMDNemo` = intercept + sum(weight × number); a missing expression uses the median stored in the JSON |
+| output | `NMDNemo` = intercept + sum(weight × spline basis of the number) (v0.2: intercept + sum(weight × number)); a missing expression uses the median stored in the JSON |
 | gene table | `nemo/data/gene_inputs.tsv.gz`: gene id, symbol, log2 expression for 19,299 genes with a MANE Select transcript (GENCODE v50) |
 
 ## Data sources
@@ -57,8 +59,21 @@ For many variants use `nemo.load_open().score(frame)` with the columns of `nemo.
 | gnomAD constraint (LOEUF) | v4 | open | only in the superseded v0.1 file | Karczewski et al. 2020; Chen et al. 2024 (below) |
 | in-house fibroblast RNA-seq with exomes | local | not public | summarised benchmark results only (AUROC with CIs, event counts, importance tables: `data/*.csv`, `data/importance/`, the benchmark figures); no patient-level data, no sample or person identifiers, no cohort-fitted weights or probability map. Shown by owner decision (2026-12-22: summarised benchmark metrics are allowed in public benchmark docs) | none |
 | NMDetective (comparator) | v2 | licence not stated | nothing | Lindeboom et al. 2019 (below) |
+| Geuvadis + MAGE germline nonsense variants | Iha et al. 2025, Zenodo 10.5281/zenodo.16666299 | CC BY 4.0 | summarised benchmark results only (AUROC with CIs, counts); no variant table | Iha et al. 2025 (below) |
+| NMDEff table, MMRF-TARGET rows | Kim et al. 2024 (code DOI 10.5281/zenodo.13918125) | open on GitHub / Zenodo (CC BY 4.0 archive) | summarised benchmark results only | Kim et al. 2024 (below) |
+| NMD-Scanner (comparator) | 1.0.0 | MIT | nothing | Gagneur lab, github.com/gagneurlab/NMD-Scanner |
 
 ## Benchmarks
+**v0.3 (frozen additive spline model), single head-to-head, 2026-12-22.** The model was frozen before any of these sets was scored; competitors were run as published (NMD-Scanner 1.0.0 random forest, NMDetective-A, GENCODE v50 / GRCh38). AUROC for decay (event = mutant allele share < 0.3 at a DNA fraction of 0.5, i.e. y > 0.57), difference NEMO minus competitor with 95 % gene-bootstrap CI, on the units scored by both:
+
+| held-out set | units | NEMO AUROC | minus NMD-Scanner RF | minus NMDetective-A |
+|---|---|---|---|---|
+| in-house fibroblast stop-gains (summarised) | 666 | 0.833 | +0.034 (+0.012 to +0.060) | +0.016 (-0.007 to +0.038) |
+| Geuvadis + MAGE germline stops (Iha et al. 2025, CC BY 4.0) | 1,566 | 0.801 | +0.013 (+0.001 to +0.027) | +0.018 (+0.001 to +0.034) |
+| MMRF-TARGET tumour stops (NMDEff table) | 484 | 0.724 | -0.006 (-0.039 to +0.028) | +0.013 (-0.026 to +0.052) |
+
+A fourth set (cancer cell lines, with frameshifts) and the pooled claim are reported in the private report; the registered definition of "clearly better" (pooled lower bound above 0 against both comparators, no set worse by CI) was met, with a small margin. Caveats: NMDetective-A was trained on a different target (transcript TPM drop); NEMO also uses an expression number the competitors do not; the three tools do not score frameshifts; the start-proximal zone was not evaluated; NMDetective-AI (a language-model predictor) was not run. v0.2 numbers below are the earlier benchmark.
+
 AUROC for RNA decay (mutant-allele share < 0.3) on 668 in-house heterozygous stop-gains (370 with decay), 95 % gene-bootstrap CI; the shipped model was fitted without the genes of the test fold: **0.817 (0.779-0.851)**. NMDetective-A 0.817, NMDetective-B 0.795, transparent rule 0.783, Guideliner class 0.765, VEP NMD call 0.764. Numbers: `data/nemo_primary_auroc.csv`, `data/nemo_extra_auroc.csv`, `data/nemo_export_summary.json`.
 
 ![AUROC and weights](figures/nemo_performance.png)
@@ -80,14 +95,14 @@ Tables: `data/importance/`. Not claimed: better than NMDetective within 150 nt o
 ## Citation
 Cite the tool as **NEMO** (its output column is called **NMDNemo**). Ready to copy:
 
-> Smirnov D. NEMO: Nonsense-mediated decay Escape MOdel (version 0.2.0) [software]. 2026. https://github.com/mityasmirnov/nemo
+> Smirnov D. NEMO: Nonsense-mediated decay Escape MOdel (version 0.3.0, unreleased) [software]. 2026. https://github.com/mityasmirnov/nemo
 
 ```bibtex
 @software{smirnov_nemo_2026,
   author  = {Smirnov, Dmitrii},
   title   = {{NEMO}: Nonsense-mediated decay Escape {MOdel}},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.3.0},
   url     = {https://github.com/mityasmirnov/nemo},
   note    = {Output column NMDNemo}
 }
@@ -99,6 +114,8 @@ A DOI will be added with the first complete release. `CITATION.cff` carries the 
 - Lindeboom RGH, Vermeulen M, Lehner B, Supek F. The impact of nonsense-mediated mRNA decay on genetic disease, gene editing and cancer immunotherapy. Nat Genet 51, 1645-1651 (2019). https://doi.org/10.1038/s41588-019-0517-5
 - GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. Science 369, 1318-1330 (2020). https://doi.org/10.1126/science.aaz1776
 - Frankish A et al. GENCODE 2021. Nucleic Acids Res 49, D916-D923 (2021). https://doi.org/10.1093/nar/gkaa1087
+- Iha K et al. Integrative and accurate annotations enhance current nonsense-mediated mRNA decay rules. Nucleic Acids Res (2025). https://doi.org/10.5281/zenodo.16666299 (data)
+- Kim et al. (NMDEff table of nonsense-mediated decay efficiency). Communications Biology (2024). https://doi.org/10.1038/s42003-024-07136-y
 - Morales J et al. A joint NCBI and EMBL-EBI transcript set for clinical genomics and research (MANE). Nature 604, 310-315 (2022). https://doi.org/10.1038/s41586-022-04558-8
 - Ellrott K et al. Scalable open science approach for mutation calling of tumor exomes using multiple genomic pipelines. Cell Syst 6, 271-281 (2018). https://doi.org/10.1016/j.cels.2018.03.002
 - Li Y et al. Proteogenomic data and resources for pan-cancer analysis. Cancer Cell 41, 1397-1406 (2023). https://doi.org/10.1016/j.ccell.2023.06.009

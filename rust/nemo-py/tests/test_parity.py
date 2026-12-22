@@ -49,3 +49,18 @@ def test_splice_and_stops_parity():
         cds = "".join(rng.choice("ACGT") for _ in range(cl)); cs = rng.randint(1, cl); ce = min(cl, cs + rng.randint(0, 3)); alt = "".join(rng.choice("ACGT") for _ in range(rng.randint(0, 4)))
         assert nemo.mutant_stop(cds, cs, ce, alt) == nemo_rs.new_stop(cds, cs, ce, alt)
         q = nemo.mutant_stop(cds, cs, ce, alt); assert nemo.stop_status(q, cl) == nemo_rs.status_of_stop(q, cl)
+
+
+def test_both_model_kinds_parity():
+    """v0.3 (spline) and v0.2 (linear) score like the Python reference, with and without missing gene numbers; the kind follows the JSON."""
+    import json, random, sys
+    sys.path.insert(0, __import__("pathlib").Path(__file__).resolve().parents[3].as_posix())
+    import nemo
+    rng = random.Random(11)
+    for ver, kind in (("0.3", "spline"), ("0.2", "linear")):
+        m = nemo.load_open(ver); r = nemo_rs.Nemo.from_json(json.dumps(m.to_dict())); assert r.kind == kind and r.version == m.version
+        for _ in range(1500):
+            lens = tuple(rng.randint(100, 600) for _ in range(rng.randint(1, 8))); tot = sum(lens); c1 = rng.randint(1, max(1, tot // 4)); cl = rng.randint(30, tot - c1) // 3 * 3 + 3
+            S = nemo.Structure(lens, c1, cl); p = rng.randint(1, cl); tpm = rng.choice([float("nan"), rng.uniform(-2, 14)])
+            py = nemo.nmdnemo(S, p, float("nan"), tpm, m); rs = r.score(list(lens), c1, cl, p, float("nan"), tpm)
+            assert (py is None) == (rs is None) and (py is None or abs(py - rs) < 1e-12)

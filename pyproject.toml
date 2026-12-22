@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nemo-nmd"
-version = "0.2.0"
+version = "0.3.0"
 description = "NEMO: Nonsense-mediated decay Escape MOdel (output column NMDNemo)"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -20,6 +20,7 @@ with op(gtf, "rt") as fh:
         a = line.split("\t", 8)[8]; t = re.search(r'transcript_id "(ENST[R0-9]+)', a)
         if t and t.group(1) in want: gid[t.group(1)] = re.search(r'gene_id "([^"]+)"', a).group(1)
 G = pd.read_csv(genes, sep="\t").set_index("gene_id"); MJ = json.load(open(model)); FE, coef, icpt, med = MJ["features"], MJ["coef"], MJ["intercept"], MJ["medians"]
+M = nemo.Nemo.from_dict(MJ); SPLINE = "spline" in MJ   # v0.3 (spline key): NemoSpline, intercept + basis(A) @ coef
 
 
 def vectorised():
@@ -30,14 +31,16 @@ def vectorised():
         ok = ex < n; p, tx, ex, d = p[ok], tx[ok], ex[ok], d[ok]
         X = {"log_stop": np.log(p), "last_exon": ((n > 1) & (ex == n - 1)).astype(float), "within_50": ((n > 1) & (ex < n - 1) & (d > 0) & (d <= 50)).astype(float), "single_exon": np.full(len(p), float(n == 1)), "start_prox": (p < 150).astype(float),
              "d_last": np.sign(d) * np.log1p(np.abs(d)), "log_exon_len": np.log(np.asarray(st.exon_lens)[ex]), "n_junc_down": np.minimum(n - 1 - ex, 30).astype(float), "frac_cds": p / L, "loeuf": np.full(len(p), lo), "log2tpm": np.full(len(p), tp)}
-        sc = icpt + sum(coef[i] * np.where(np.isnan(X[f]), med[f], X[f]) for i, f in enumerate(FE)); n_rows += len(sc)
+        if SPLINE: sc = M.intercept + M.basis(np.column_stack([np.where(np.isfinite(X[f]), X[f], med[f]) for f in FE])) @ M.coef
+        else: sc = icpt + sum(coef[i] * np.where(np.isnan(X[f]), med[f], X[f]) for i, f in enumerate(FE))
+        n_rows += len(sc)
     return n_rows
 
 
 times = []
 for _ in range(REP):
     t0 = time.perf_counter(); n = vectorised(); times.append(time.perf_counter() - t0)
-sc_ids = sorted(S)[:300]; rows = [(t, p) for t in sc_ids for p in range(1, S[t].cds_len - 2, K)][:3000]; m = nemo.load_open(); ts = []
+sc_ids = sorted(S)[:300]; rows = [(t, p) for t in sc_ids for p in range(1, S[t].cds_len - 2, K)][:3000]; m = M; ts = []
 for _ in range(3):
     t0 = time.perf_counter(); [nemo.nmdnemo(S[t], p, 0.5, 3.0, m) for t, p in rows]; ts.append(time.perf_counter() - t0)
 print(json.dumps({"gtf_parse_s": t_parse, "rows_vectorised": n, "vectorised_median_s": float(np.median(times)), "vectorised_rows_per_s": n / float(np.median(times)), "scalar_rows": len(rows), "scalar_median_s": float(np.median(ts)), "scalar_rows_per_s": len(rows) / float(np.median(ts))}))

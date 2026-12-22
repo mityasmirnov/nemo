@@ -52,7 +52,7 @@ fn gene_vals(g: &HashMap<String, (f64, f64)>, gene_id: &str) -> (f64, f64) {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: nemo <compare|scan|score|quality> --model M.json --gtf G.gtf|- --gene-inputs T.tsv [options]");
+        eprintln!("usage: nemo <compare|scan|score|quality> --model M.json --gtf G.gtf|- --gene-inputs T.tsv [options] (compare: --vector V.tsv [--score-col nmdnemo_score_v03] [--tol 1e-9])");
         exit(2);
     }
     let cmd = args[1].as_str();
@@ -80,7 +80,7 @@ fn main() {
         eprintln!("model: {}", e);
         exit(2)
     });
-    eprintln!("nemo model {} ({} numbers)", model.version, model.features.len());
+    eprintln!("nemo model {} ({} numbers, {} kind)", model.version, model.features.len(), model.kind());
     let genes = arg(&args, "--gene-inputs").map(|p| gene_inputs(&p)).unwrap_or_default();
     let gtf_path = arg(&args, "--gtf").unwrap_or_else(|| {
         eprintln!("--gtf required");
@@ -93,10 +93,14 @@ fn main() {
                 exit(2)
             });
             let tol: f64 = arg(&args, "--tol").and_then(|s| s.parse().ok()).unwrap_or(1e-9);
+            let score_col = arg(&args, "--score-col").unwrap_or_else(|| "nmdnemo_score".to_string()); // v0.3 vector column: nmdnemo_score_v03
             let rows: Vec<String> = open(&vec_path).lines().map(|l| l.unwrap()).collect();
             let head: Vec<&str> = rows[0].split('\t').collect();
             let col = |n: &str| head.iter().position(|h| *h == n);
-            let (ct, cs, cgid, csc) = (col("transcript_id").unwrap(), col("stop_cds_nt").unwrap(), col("gene_id").unwrap(), col("nmdnemo_score").unwrap());
+            let (ct, cs, cgid, csc) = (col("transcript_id").unwrap(), col("stop_cds_nt").unwrap(), col("gene_id").unwrap(), col(&score_col).unwrap_or_else(|| {
+                eprintln!("vector has no column {}", score_col);
+                exit(2)
+            }));
             let want: HashSet<String> = rows[1..].iter().map(|r| r.split('\t').nth(ct).unwrap().split('.').next().unwrap().to_string()).collect();
             let tx: HashMap<String, TxInfo> = load_structures(open(&gtf_path), Some(&want));
             let (mut n, mut bad, mut maxd) = (0usize, 0usize, 0f64);
@@ -147,7 +151,7 @@ fn main() {
                 }
                 if d > tol {
                     row_bad = true;
-                    first.get_or_insert(format!("row {} column nmdnemo_score: expected {} got {}", n, exp, sc));
+                    first.get_or_insert(format!("row {} column {}: expected {} got {}", n, score_col, exp, sc));
                 }
                 if row_bad {
                     bad += 1;

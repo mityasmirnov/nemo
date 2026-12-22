@@ -51,14 +51,63 @@ class Nemo:
 
     @classmethod
     def from_dict(cls, d):
+        if cls is Nemo and "spline" in d:
+            return NemoSpline.from_dict(d)
         return cls(d["coef"], d["intercept"], d["medians"], d.get("knots"), d["features"], d.get("version"))
 
 
-def load_open(version="0.2"):
-    """The shipped open-data model (weights fitted on TCGA + CPTAC only). "0.1" = the superseded first release (11 numbers incl. LOEUF)."""
+# ----------------------------------------------------------------------------------------------------------------------------------------
+# v0.3: additive spline ridge. The same nine numbers; every continuous number goes through a cubic B-spline basis (knot vector stored in the
+# JSON, constant extrapolation outside the training range), the four flags stay linear. score = intercept + basis(x) . coef. numpy only.
+def bspline_basis(x, t, k=3):
+    """Cubic (degree k) B-spline basis of x on the full knot vector t, clipped to the data range [t[k], t[-k-1]] (constant extrapolation); the last basis
+    function is dropped (no bias term), like sklearn SplineTransformer(include_bias=False). Returns an array (len(x), len(t) - k - 2)."""
+    t = np.asarray(t, float); x = np.clip(np.asarray(x, float), t[k], t[-k - 1]); m = len(t) - 1
+    B = np.zeros((len(x), m)); last = len(t) - k - 2
+    for i in range(m): B[:, i] = (x >= t[i]) & (x < t[i + 1])
+    at_end = x == t[-k - 1]; B[at_end] = 0.0; B[at_end, last] = 1.0                      # right end of the range belongs to the last interval
+    for d in range(1, k + 1):
+        Bn = np.zeros((len(x), m - d))
+        for i in range(m - d):
+            a = 0.0 if t[i + d] == t[i] else (x - t[i]) / (t[i + d] - t[i]) * B[:, i]
+            c = 0.0 if t[i + d + 1] == t[i + 1] else (t[i + d + 1] - x) / (t[i + d + 1] - t[i + 1]) * B[:, i + 1]
+            Bn[:, i] = a + c
+        B = Bn
+    return B[:, :-1]
+
+
+class NemoSpline(Nemo):
+    """NEMO v0.3 (nemo-spline-0.3): same nine numbers as v0.2, spline basis for the continuous ones. JSON keys: features, medians, intercept, coef,
+    spline = {degree, continuous: [names], binary: [names], knots: {name: [full knot vector]}}; coef order = continuous features (each with its basis columns), then flags."""
+    version = "nemo-spline-0.3"
+
+    def __init__(self, coef, intercept, medians, spline, features, version=None, knots=None):
+        super().__init__(coef, intercept, medians, knots, features, version); self.spline = spline
+
+    def basis(self, A):
+        """A: array (n, len(features)) in self.features order, no missing values."""
+        sp = self.spline; idx = {f: i for i, f in enumerate(self.features)}; k = int(sp["degree"])
+        cols = [bspline_basis(A[:, idx[f]], sp["knots"][f], k) for f in sp["continuous"]] + [A[:, [idx[f]]] for f in sp["binary"]]
+        return np.hstack(cols)
+
+    def score(self, d):
+        A = design(d).fillna(self.medians)[self.features].to_numpy(float)
+        return self.intercept + self.basis(A) @ self.coef
+
+    def to_dict(self):
+        return {"version": self.version, "features": self.features, "coef": self.coef.tolist(), "intercept": self.intercept, "medians": self.medians, "knots": self.knots, "spline": self.spline}
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["coef"], d["intercept"], d["medians"], d["spline"], d["features"], d.get("version"), d.get("knots"))
+
+
+def load_open(version="0.3"):
+    """The shipped open-data model (weights fitted on TCGA + CPTAC only). "0.3" = additive spline ridge (default), "0.2" = the nine-number linear model,
+    "0.1" = the superseded first release (11 numbers incl. LOEUF)."""
     import json
     from importlib import resources
-    name = "nemo_open_v0.2.json" if version == "0.2" else "nemo_open_v0.1_superseded.json"
+    name = {"0.3": "nemo_open_v0.3.json", "0.2": "nemo_open_v0.2.json"}.get(version, "nemo_open_v0.1_superseded.json")
     return Nemo.from_dict(json.loads(resources.files("nemo").joinpath("data/" + name).read_text()))
 
 
